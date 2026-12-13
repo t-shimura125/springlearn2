@@ -66,7 +66,7 @@
 ### todolist10(参考書10章のサンプル。テーマ: Todo と Task の1対多リレーション)= v3
 
 - 2026-12-13: `参考ソース/Todolist10/` から src・sql・Gradle設定を `todolist10/` にコピー。`gradlew build`(テスト含む)成功。前回分の原本は `参考ソース/back/Todolist9/` に移してある
-- 画面の動作はまだ未確認(DB に `task` テーブルが必要。下の `create_todo_task.sql` 参照)
+- 画面の動作はまだ未確認(DB に `task` テーブルが必要。下の `create_todo_task.sql` 参照)。この SQL は `todo` のデータを消すので、本人の指示があるまで実行しない(2026-12-13)
 
 #### 9章(v2) → 10章(v3)の変更ファイル(空白・インデントだけの違いは除く)
 
@@ -77,7 +77,7 @@
 | `sql/create_todo_task.sql` | 追加 | `todo` と `task` テーブルを作り直してサンプルデータを入れる(`DROP TABLE` するので、実行すると今の `todo` のデータは消える) |
 | `controller/TodoListController.java` | 変更 | 一覧表示のあとに、全 Todo とその taskList をコンソールに出す処理を追加(`// 追加 ここから` の囲み)。リレーションで Task が取れているかの**動作確認用**と思われる |
 | `templates/todoList.html` | 変更 | 一覧に「タスク」列を追加し、`${#lists.size(todo.taskList)}` でタスク数を表示 |
-| `templates/todoForm.html` | 変更 | 編集画面の下に「■Task」としてタスク一覧の表を追加(`th:each="task:*{taskList}"`)。ただしフォームの `TodoData` には `taskList` が無いまま(章の途中の段階のサンプルか、本人に確認中) |
+| `templates/todoForm.html` | 変更 | 編集画面の下に「■Task」としてタスク一覧の表を追加(`th:each="task:*{taskList}"`)。ただしフォームの `TodoData` には `taskList` が無いまま。参考書ではこのあと `TodoData` に追加する流れ(2026-12-13 本人に確認済み)。それまでは編集画面でエラーになる見込み |
 | `i18n/FixedDisplayStrings_en/_ja.properties` | 変更 | 見出し用の `label.task`(Task / タスク)を追加 |
 | `settings.gradle` / `Todolist10Application.java` / テスト | 変更 | プロジェクト名・クラス名を 9 → 10 に変えただけ |
 
