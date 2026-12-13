@@ -10,6 +10,7 @@
 | v0 | 2026-11-16 | `todolist7x/` | 参考書7章のサンプル(元)。一覧・登録・更新・削除・検索・ページング |
 | v1 | 2026-11-24 | `todolist8b/` | 多言語対応(i18n)。画面の文言とエラーメッセージを言語別ファイルに外出し |
 | v2 | 2026-11-25 | `todolist9/` | 操作メッセージ(完了・警告・エラー)を画面上部に表示。表示部分はフラグメントで共通化 |
+| v3 | 2026-12-13 | `todolist10/` | Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示 |
 
 ## 演習アプリ別ログ
 
@@ -62,6 +63,24 @@
 | `static/icons/*.png` | 追加 | 情報・警告・エラーのアイコン画像3つ |
 | `settings.gradle` / `Todolist9Application.java` / テスト | 変更 | プロジェクト名・クラス名を 8b → 9 に変えただけ |
 
+### todolist10(参考書10章のサンプル。テーマ: Todo と Task の1対多リレーション)= v3
+
+- 2026-12-13: `参考ソース/Todolist10/` から src・sql・Gradle設定を `todolist10/` にコピー。`gradlew build`(テスト含む)成功。前回分の原本は `参考ソース/back/Todolist9/` に移してある
+- 画面の動作はまだ未確認(DB に `task` テーブルが必要。下の `create_todo_task.sql` 参照)
+
+#### 9章(v2) → 10章(v3)の変更ファイル(空白・インデントだけの違いは除く)
+
+| ファイル | 区分 | 変更の狙い(コードから読み取れる範囲) |
+|---|---|---|
+| `entity/Task.java` | 追加 | `task` テーブルのエンティティ。`@ManyToOne` + `@JoinColumn(name = "todo_id")` で、どの Todo に属するかを `Todo todo` として持つ(多の側) |
+| `entity/Todo.java` | 変更 | `@OneToMany(mappedBy = "todo", cascade = CascadeType.ALL)` で `List<Task> taskList` を追加(1の側)。`@ToString(exclude = "taskList")` は、Todo→Task→Todo… と toString が無限に呼び合うのを防ぐため |
+| `sql/create_todo_task.sql` | 追加 | `todo` と `task` テーブルを作り直してサンプルデータを入れる(`DROP TABLE` するので、実行すると今の `todo` のデータは消える) |
+| `controller/TodoListController.java` | 変更 | 一覧表示のあとに、全 Todo とその taskList をコンソールに出す処理を追加(`// 追加 ここから` の囲み)。リレーションで Task が取れているかの**動作確認用**と思われる |
+| `templates/todoList.html` | 変更 | 一覧に「タスク」列を追加し、`${#lists.size(todo.taskList)}` でタスク数を表示 |
+| `templates/todoForm.html` | 変更 | 編集画面の下に「■Task」としてタスク一覧の表を追加(`th:each="task:*{taskList}"`)。ただしフォームの `TodoData` には `taskList` が無いまま(章の途中の段階のサンプルか、本人に確認中) |
+| `i18n/FixedDisplayStrings_en/_ja.properties` | 変更 | 見出し用の `label.task`(Task / タスク)を追加 |
+| `settings.gradle` / `Todolist10Application.java` / テスト | 変更 | プロジェクト名・クラス名を 9 → 10 に変えただけ |
+
 ---
 
 ## つまずきポイント・Q&Aログ
@@ -76,4 +95,6 @@
 2. `todolist8b` を起動し、ブラウザの言語設定を英語にして表示とエラーメッセージが切り替わるのを確かめる
 3. ソースノートで 8章 → 9章(v1 → v2)の差分を読む。特に `addFlashAttribute`(リダイレクトをまたいでメッセージを渡す仕組み)と、`th:fragment` / `th:replace`
 4. `todolist9` を起動し、登録・更新・削除・0件検索・入力エラーでメッセージが出るのを確かめる
-5. 参考書の章に沿って、ソースを読み・写経する
+5. ソースノートで 9章 → 10章(v2 → v3)の差分を読む。特に `@OneToMany` / `@ManyToOne` と `mappedBy`(どちらがテーブルの外部キーを持つか)、`cascade`、`@ToString(exclude)` が要る理由
+6. `create_todo_task.sql` で `task` テーブルを作り(`todo` も作り直しになる)、`todolist10` を起動して一覧のタスク数とコンソール出力を確かめる
+7. 参考書の章に沿って、ソースを読み・写経する
