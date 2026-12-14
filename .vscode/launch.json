@@ -2,10 +2,10 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Spring Boot-Todolist10Application<todolist10>",
+      "name": "Spring Boot-Todolist10aApplication<todolist10a>",
       "request": "launch",
-      "cwd": "${workspaceFolder}/todolist10",
-      "mainClass": "com.example.todolist.Todolist10Application",
+      "cwd": "${workspaceFolder}/todolist10a",
+      "mainClass": "com.example.todolist.Todolist10aApplication",
       "args": ""
     }
   ]
