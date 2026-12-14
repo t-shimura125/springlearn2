@@ -6,5 +6,7 @@
   {"id": "v2", "tag": "v2", "dir": "todolist9", "token": "Todolist9", "date": "2026-11-25",
    "desc": "9章 todolist9", "memo": "操作メッセージ(完了・警告・エラー)を画面上部に表示。表示部分はフラグメントで共通化"},
   {"id": "v3", "tag": "v3", "dir": "todolist10", "token": "Todolist10", "date": "2026-12-13",
-   "desc": "10章 todolist10", "memo": "Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示"}
+   "desc": "10章 todolist10", "memo": "Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示"},
+  {"id": "v4", "tag": "v4", "dir": "todolist10a", "token": "Todolist10a", "date": "2026-12-14",
+   "desc": "10章 todolist10a", "memo": "編集画面でタスクも更新できるように(TaskData を追加し、TodoData に taskList)。更新後は編集画面に戻る"}
 ]

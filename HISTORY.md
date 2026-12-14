@@ -11,6 +11,7 @@
 | v1 | 2026-11-24 | `todolist8b/` | 多言語対応(i18n)。画面の文言とエラーメッセージを言語別ファイルに外出し |
 | v2 | 2026-11-25 | `todolist9/` | 操作メッセージ(完了・警告・エラー)を画面上部に表示。表示部分はフラグメントで共通化 |
 | v3 | 2026-12-13 | `todolist10/` | Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示 |
+| v4 | 2026-12-14 | `todolist10a/` | 編集画面でタスクも更新できるように(TaskData を追加し、TodoData に taskList)。更新後は編集画面に戻る |
 
 ## 演習アプリ別ログ
 
@@ -81,6 +82,26 @@
 | `i18n/FixedDisplayStrings_en/_ja.properties` | 変更 | 見出し用の `label.task`(Task / タスク)を追加 |
 | `settings.gradle` / `Todolist10Application.java` / テスト | 変更 | プロジェクト名・クラス名を 9 → 10 に変えただけ |
 
+### todolist10a(参考書10章の続き。テーマ: 編集画面でタスクを更新)= v4
+
+- 2026-12-14: `参考ソース/Todolist10a/` から src・sql・Gradle設定を `todolist10a/` にコピー。`gradlew build`(テスト含む)成功。前回分の原本は `参考ソース/back/Todolist10/` に移してある。SQL は v3 と同じ(`create_todo_task.sql` はまだ実行しない)
+- v3 で「フォームの `TodoData` に `taskList` が無い」とした点が、この版で埋まった
+
+#### 10章(v3) → 10章の続き(v4)の変更ファイル(空白・インデントだけの違いは除く)
+
+| ファイル | 区分 | 変更の狙い(コードから読み取れる範囲) |
+|---|---|---|
+| `form/TaskData.java` | 追加 | タスク1行分の入力フォーム(id・件名・期限・完了)。件名は `@NotBlank` |
+| `form/TodoData.java` | 変更 | `@Valid List<TaskData> taskList` を追加。`@Valid` で、中の各 `TaskData` の入力チェックも行われる。`toEntity()` で各 `TaskData` を `Task` に変換し、`todo.addTask()` で Todo に足す(期限は `Utils.str2dateOrNull` で変換)。Javadoc を詳しく書き直し |
+| `entity/Todo.java` | 変更 | `taskList` を `new ArrayList<>()` で初期化(null にしない)、`@OrderBy("id asc")` で id 順に並べる。`addTask(task)` で「Task 側に Todo をセット」と「リストに追加」を両方行う(双方向の参照をそろえる)。行末のコメント `// ①` を削除 |
+| `entity/Task.java` | 変更 | `@AllArgsConstructor` `@NoArgsConstructor` を追加(`TodoData` で `new Task(id, null, 件名, 期限, 完了)` と書くため) |
+| `service/TodoService.java` | 変更 | `isValid` にタスクの独自チェックを追加。件名が全角スペースだけ、期限が yyyy-mm-dd でない場合に、`taskList[n].title` のように何番目のタスクかを付けてエラーを登録(n が要るので拡張 for でなく普通の for) |
+| `controller/TodoListController.java` | 変更 | 更新後のリダイレクト先を一覧(`/todo`)から編集画面(`/todo/{id}`)に変更 |
+| `templates/todoForm.html` | 変更 | タスク一覧を表示だけから入力欄に。`th:each="task,stat:…"` の `stat.index` で `taskList[0].title` のような name を作る。id は hidden で送る。チェックボックスは未チェックでも `N` が送られるよう、`!` 付き name の hidden を併用。表示条件を `> 0` → `!= 0` に。見出し「■ToDo」を追加 |
+| `i18n/FixedDisplayStrings_en/_ja.properties` | 変更 | `button.cancel` の文言を Cancel/キャンセル → Back/戻る に(更新後も編集画面に留まるため) |
+| `i18n/ValidationMessages_en/_ja.properties` | 変更 | `NotBlank.taskList.title` を追加。`_ja` はファイル全体が日本語のまま → Unicodeエスケープ(`件名` など)に書き換わっているため、ノートでは全行が変更に見える(中身は1行追加だけ) |
+| `settings.gradle` / `Todolist10aApplication.java` / テスト | 変更 | プロジェクト名・クラス名を 10 → 10a に変えただけ |
+
 ---
 
 ## つまずきポイント・Q&Aログ
@@ -97,4 +118,6 @@
 4. `todolist9` を起動し、登録・更新・削除・0件検索・入力エラーでメッセージが出るのを確かめる
 5. ソースノートで 9章 → 10章(v2 → v3)の差分を読む。特に `@OneToMany` / `@ManyToOne` と `mappedBy`(どちらがテーブルの外部キーを持つか)、`cascade`、`@ToString(exclude)` が要る理由
 6. `create_todo_task.sql` で `task` テーブルを作り(`todo` も作り直しになる)、`todolist10` を起動して一覧のタスク数とコンソール出力を確かめる
-7. 参考書の章に沿って、ソースを読み・写経する
+7. ソースノートで v3 → v4 の差分を読む。特に `@Valid` でリストの中までチェックされる仕組み、`taskList[0].title` 形式の name でリストにバインドされる仕組み、`addTask()` で双方向の参照をそろえる理由、チェックボックスの `!` 付き hidden
+8. `todolist10a` を起動し、編集画面でタスクの件名・期限・完了を更新できること、入力エラーが該当の行に出ることを確かめる
+9. 参考書の章に沿って、ソースを読み・写経する
