@@ -27,11 +27,11 @@ Spring Boot学習(シーズン2)用フォルダ `springlearn_season2/` で作業
 
 | パス | 役割 | 扱い |
 |---|---|---|
-| `参考ソース/Todolist10a/` など | 参考書から取得した最新章のサンプル(Eclipse/STSのプロジェクト) | 原本。変更しない。git対象外 |
+| `参考ソース/Todolist10b/` など | 参考書から取得した最新章のサンプル(Eclipse/STSのプロジェクト) | 原本。変更しない。git対象外 |
 | `参考ソース/back/` | 前の章の原本(`todolist7x/`, `Todolist8b/`) | 読み取り専用。変更しない |
-| `todolist10a/` | `参考ソース/Todolist10a` から src・sql・Gradle設定をコピーしたアプリ(Spring Boot 4.0.1 / Java 21 / Gradle 9.2.1 / Thymeleaf / JPA / PostgreSQL / Lombok)。最新の版(v4) | 写経・改造する本体 |
-| (前の版) | 作業フォルダには置かない。正本は git のタグ(v0 = タグ `v0` の `todolist7x/`、v1 = タグ `v1` の `todolist8b/`、v2 = タグ `v2` の `todolist9/`、v3 = タグ `v3` の `todolist10/`)。見るときは `git show v1:todolist8b/…` | 変更しない |
-| `.vscode/` | VSCodeの起動設定(`launch.json`)。F5 で `Todolist10aApplication` が起動する。`参考ソース/` はJavaの読み込み対象外 | |
+| `todolist10b/` | `参考ソース/Todolist10b` から src・sql・Gradle設定をコピーしたアプリ(Spring Boot 4.0.1 / Java 21 / Gradle 9.2.1 / Thymeleaf / JPA / PostgreSQL / Lombok)。最新の版(v5) | 写経・改造する本体 |
+| (前の版) | 作業フォルダには置かない。正本は git のタグ(v0 = タグ `v0` の `todolist7x/`、v1 = タグ `v1` の `todolist8b/`、v2 = タグ `v2` の `todolist9/`、v3 = タグ `v3` の `todolist10/`、v4 = タグ `v4` の `todolist10a/`)。見るときは `git show v1:todolist8b/…` | 変更しない |
+| `.vscode/` | VSCodeの起動設定(`launch.json`)。F5 で `Todolist10bApplication` が起動する。`参考ソース/` はJavaの読み込み対象外 | |
 | `tools/build_mobile.py`(+ `mobile_template.html`, `versions.json`) | git のタグから各版を読み、版どうしを比較してスマホ用ページを作る。版の一覧は `versions.json` | ソースを直したら実行 |
 | `公開用/ソースコード.html` | Artifactで公開するファイル(自動生成) | 手で直さない |
 | `指示書.txt` | プロジェクト作成時の依頼文 | 参考 |
@@ -41,7 +41,7 @@ Spring Boot学習(シーズン2)用フォルダ `springlearn_season2/` で作業
 - JDK 21(`C:\Program Files\Java\jdk-21`。Gradleのtoolchainが自動で使う。PATHの`java`は25)
 - DB: PostgreSQL 18、DB `tododb` / ユーザー `todouser`(前シーズンの todolist_ver1 と共用。`todo`テーブル)
 - `application.properties` はパスワードを含むため、どのフォルダのものも git対象外(ルートの `.gitignore`)。代わりに `application.properties.example` をコミットしている
-- コマンドで起動する場合: `cd todolist10a` → `.\gradlew.bat bootRun` → http://localhost:8080/todo
+- コマンドで起動する場合: `cd todolist10b` → `.\gradlew.bat bootRun` → http://localhost:8080/todo
 - 新しい章のサンプルを動かすときは、同じ手順で src・sql・Gradle設定(`gradle/`, `gradlew*`, `build.gradle`, `settings.gradle`)と `.gitignore` `.gitattributes` をルート直下の新しいフォルダにコピーし、`application.properties.example`(パスワード空)を作り、`launch.json` を書き換える。そのあとは @改修反映ルール.md の手順(コミット → タグ → `versions.json` → ノート再生成)
 
 ## スマホ用ページ(claude.ai の Artifact)

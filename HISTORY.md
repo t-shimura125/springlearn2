@@ -12,6 +12,7 @@
 | v2 | 2026-11-25 | `todolist9/` | 操作メッセージ(完了・警告・エラー)を画面上部に表示。表示部分はフラグメントで共通化 |
 | v3 | 2026-12-13 | `todolist10/` | Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示 |
 | v4 | 2026-12-14 | `todolist10a/` | 編集画面でタスクも更新できるように(TaskData を追加し、TodoData に taskList)。更新後は編集画面に戻る |
+| v5 | 2026-12-20 | `todolist10b/` | 編集画面でタスクを1件ずつ削除できるように([削除]リンク → /task/delete。TaskRepository を追加)。削除後は編集画面に戻り完了メッセージ |
 
 ## 演習アプリ別ログ
 
@@ -102,6 +103,22 @@
 | `i18n/ValidationMessages_en/_ja.properties` | 変更 | `NotBlank.taskList.title` を追加。`_ja` はファイル全体が日本語のまま → Unicodeエスケープ(`件名` など)に書き換わっているため、ノートでは全行が変更に見える(中身は1行追加だけ) |
 | `settings.gradle` / `Todolist10aApplication.java` / テスト | 変更 | プロジェクト名・クラス名を 10 → 10a に変えただけ |
 
+### todolist10b(参考書10章の続き。テーマ: 編集画面でタスクを削除)= v5
+
+- 2026-12-20: `参考ソース/Todolist10b/` から src・sql・Gradle設定を `todolist10b/` にコピー。`gradlew build`(テスト含む)成功。前回分の原本は `参考ソース/back/Todolist10a/` に移してある。SQL は v4 と同じ
+- ソースノートは v1〜v5 に(v0 は外れ、v0→v1 の差分だけを質問用に持つ)
+
+#### 10章の続き(v4) → 10b(v5)の変更ファイル(空白・インデントだけの違いは除く)
+
+| ファイル | 区分 | 変更の狙い(コードから読み取れる範囲) |
+|---|---|---|
+| `repository/TaskRepository.java` | 追加 | `Task` 用の `JpaRepository<Task, Integer>`。中身は空で、`deleteById` などは継承したものを使う |
+| `controller/TodoListController.java` | 変更 | `TaskRepository` を注入。`GET /task/delete?task_id=…&todo_id=…` を受ける `deleteTask` を追加。`@RequestParam` で2つのidを受け取り、`taskRepository.deleteById(taskId)` で削除 → 完了メッセージ(I)を `addFlashAttribute` → 元の編集画面 `/todo/{todoId}` にリダイレクト |
+| `templates/todoForm.html` | 変更 | タスク表に見出しなしの列を1つ足し、各行に `@{/task/delete(task_id=${task.id},todo_id=*{id})}` の削除リンクを置く(`@{…(名前=値,…)}` でクエリパラメータ付きURLになる) |
+| `i18n/FixedDisplayStrings_en/_ja.properties` | 変更 | リンク文言 `link.delete`([Del] / [削除])を追加 |
+| `i18n/OperationMessages_en/_ja.properties` | 変更 | `msg.i.task_deleted` を追加。`_ja` は日本語のまま → Unicodeエスケープに書き換わっているため、ノートでは全行が変更に見える(中身は1行追加だけ) |
+| `settings.gradle` / `Todolist10bApplication.java` / テスト | 変更 | プロジェクト名・クラス名を 10a → 10b に変えただけ |
+
 ---
 
 ## つまずきポイント・Q&Aログ
@@ -120,4 +137,6 @@
 6. `create_todo_task.sql` で `task` テーブルを作り(`todo` も作り直しになる)、`todolist10` を起動して一覧のタスク数とコンソール出力を確かめる
 7. ソースノートで v3 → v4 の差分を読む。特に `@Valid` でリストの中までチェックされる仕組み、`taskList[0].title` 形式の name でリストにバインドされる仕組み、`addTask()` で双方向の参照をそろえる理由、チェックボックスの `!` 付き hidden
 8. `todolist10a` を起動し、編集画面でタスクの件名・期限・完了を更新できること、入力エラーが該当の行に出ることを確かめる
-9. 参考書の章に沿って、ソースを読み・写経する
+9. ソースノートで v4 → v5 の差分を読む。特に `@RequestParam` でクエリパラメータを受け取る仕組み、Thymeleaf の `@{/path(名前=値)}` によるURL組み立て、`TaskRepository` を別に作って Task だけを削除している点
+10. `todolist10b` を起動し、編集画面の[削除]リンクでタスクが消え、編集画面に戻って完了メッセージが出ることを確かめる
+11. 参考書の章に沿って、ソースを読み・写経する

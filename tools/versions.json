@@ -8,5 +8,7 @@
   {"id": "v3", "tag": "v3", "dir": "todolist10", "token": "Todolist10", "date": "2026-12-13",
    "desc": "10章 todolist10", "memo": "Todo と Task の1対多リレーション(@OneToMany / @ManyToOne)。一覧にタスク数、編集画面にタスク一覧を表示"},
   {"id": "v4", "tag": "v4", "dir": "todolist10a", "token": "Todolist10a", "date": "2026-12-14",
-   "desc": "10章 todolist10a", "memo": "編集画面でタスクも更新できるように(TaskData を追加し、TodoData に taskList)。更新後は編集画面に戻る"}
+   "desc": "10章 todolist10a", "memo": "編集画面でタスクも更新できるように(TaskData を追加し、TodoData に taskList)。更新後は編集画面に戻る"},
+  {"id": "v5", "tag": "v5", "dir": "todolist10b", "token": "Todolist10b", "date": "2026-12-20",
+   "desc": "10章 todolist10b", "memo": "編集画面でタスクを1件ずつ削除できるように([削除]リンク → /task/delete。TaskRepository を追加)。削除後は編集画面に戻り完了メッセージ"}
 ]
